@@ -43,6 +43,16 @@ Launch Jupyter from the notebook directory, then run its cells sequentially. Onl
 
 Streamlit Community Cloud: select this repository, branch `main` (or the repository's default branch) and entry point `app.py`. No secrets are needed.
 
+
+### Vercel (browser version)
+
+Import the repository into Vercel using its default branch and repository root. The included `vercel.json` serves only the `web/` directory as a static application. There are no server-side functions or API keys. Documents are processed locally using PDF.js, Mammoth and the exported character n-gram Linear SVM (the same training examples as the Python demo). PDF/DOCX parsing libraries load from a pinned CDN when needed. Review the text and classification; this is not an ATS score or a hiring recommendation.
+
+Local browser preview: `python -m http.server 8000 --directory web` then open http://localhost:8000.
+
+Regenerate the browser model: `python export_model.py`. Web classifier tests: `node web-tests/classifier.test.mjs`.
+
 ## License
 
 See [LICENSE](LICENSE).
+

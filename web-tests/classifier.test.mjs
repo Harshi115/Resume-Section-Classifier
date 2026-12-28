@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createClassifier,toCSV} from '../web/classifier.mjs';
+const classify=createClassifier(JSON.parse(fs.readFileSync(new URL('../web/model.json',import.meta.url))));
+const rows=classify('Alex Morgan\nProfessional Summary\nSoftware developer\nTechnical Skills: Python, React\nWork Experience\nBuilt APIs\nEDUCATION\nMCA\nPERSONAL PROJECTS\nApp\nCERTIFICATIONS\nCompleted Python training in 2025');
+assert.deepEqual(rows.map(r=>r.section),['Unclassified','Summary','Skills','Experience','Education','Projects','Certifications']);
+assert.equal(rows[2].content,'Python, React');
+assert.equal(classify('Technical Skillz\nJava')[0].section,'Skills');
+assert.equal(classify('Alex Morgan\nI like developing software.')[0].section,'Unclassified');
+assert.match(toCSV([{section:'Skills',content:'=SUM(1,1)'}]),/"'=SUM\(1,1\)"/);
+assert.throws(()=>classify('x'.repeat(100001)));
+console.log('ResumeLens web tests passed');
