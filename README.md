@@ -1,61 +1,48 @@
-# Resume Section Classifier
+# ResumeLens — Resume Section Classifier
 
-A machine-learning notebook that identifies likely section headings in resumes using word-level formatting features and a support vector machine (SVM).
+ResumeLens turns PDF, DOCX and text resumes into editable, structured sections. It is an educational document-layout and heading classifier, not an ATS rating, candidate ranking or hiring-decision tool.
 
-## Requirements
+## Demo features
 
-- Python and Jupyter Notebook
-- NumPy, pandas, and scikit-learn
-- The original training/test data and word vocabulary (not included in this repository)
+- Upload text-based PDF, Word or UTF-8 TXT files, paste text or explore a fictional sample.
+- Detect common headings (summary, education, skills, experience, projects and more) using normalized aliases with conservative character n-gram Linear SVM suggestions.
+- Inspect the method and original line number for each section, retain unclassified content and correct labels or content.
+- Visualize section categories and export the reviewed structure as JSON, CSV or Markdown.
+
+## Quick start
 
 ```bash
-git clone https://github.com/Harshi115/Resume-Section-Classifier.git
-cd Resume-Section-Classifier
-python -m pip install numpy pandas scikit-learn jupyter
+python -m pip install -r requirements.txt
+streamlit run app.py
 ```
 
-Only load pickle files from a trusted source; unpickling can execute code.
+No external model API or private training data is required. The demo uses handwritten heading examples; it has no claim of real-world classification accuracy. Scanned PDFs require OCR, which is not included. PDF reading order may be imperfect with multi-column layouts. Check extracted text before relying on the output.
 
-## Prepare the data
+The app processes uploaded documents in memory on the hosting server. Use fictional or non-sensitive samples on public hosting. The size limit is 8 MB and the PDF page limit is 12.
 
-The notebook uses relative paths and expects these folders at the repository root:
+## Regression tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Original research notebook
+
+The original [ResumeSectionClassifier.ipynb](resume%20section%20claasifier/ResumeSectionClassifier.ipynb) remains unchanged. It uses word-level formatting features and an RBF SVM (gamma 0.7, C 1.0). To reproduce it, obtain its original training/test data and vocabulary from a trusted source (not bundled here) and arrange them under the repository root:
 
 ```text
-Resume-Section-Classifier/
-├── resume section claasifier/
-│   └── ResumeSectionClassifier.ipynb
-└── input/
-    ├── data-resume/
-    │   └── 1.pickle ... 30.pickle
-    ├── test-resume/
-    │   └── 31.pickle ... 35.pickle
-    └── vocabfile/
-        └── nltk_words.vocab
+input/
+  data-resume/1.pickle ... 30.pickle
+  test-resume/31.pickle ... 35.pickle
+  vocabfile/nltk_words.vocab
 ```
 
-Each training/test pickle contains the word-feature rows and their labels. The vocabulary is JSON used to map predicted word IDs back to words.
+Launch Jupyter from the notebook directory, then run its cells sequentially. Only load trusted pickles. The interactive demo above is an independent heading-text model, not the notebook's original trained model.
 
-## Run
+## Deployment
 
-Launch Jupyter from the notebook directory so these paths resolve correctly:
-
-```bash
-cd "resume section claasifier"
-jupyter notebook ResumeSectionClassifier.ipynb
-```
-
-Execute the cells in order. The notebook converts the input data to CSV, removes unused columns, combines the training samples, trains an RBF-kernel SVM, and predicts section headings. It preprocesses five test files; the final prediction cells currently use sample 31.
-
-The generated CSV files are intermediate outputs. Re-running the merge cell overwrites its output rather than appending duplicate rows.
-
-## Model
-
-- Algorithm: support vector machine with RBF kernel
-- Hyperparameters: `gamma=0.7`, `C=1.0`
-- Output: predicted section-header word IDs and the corresponding words from the vocabulary
-
-This project is intended for educational and research use; the original dataset is needed to reproduce a full training run.
+Streamlit Community Cloud: select this repository, branch `main` (or the repository's default branch) and entry point `app.py`. No secrets are needed.
 
 ## License
 
-See [LICENSE](LICENSE) for the repository's license.
+See [LICENSE](LICENSE).
